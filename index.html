@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OBISL Campus - Mindset Practicum & Decision Challenges</title>
+  
+  <!-- Tailwind Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              400: '#4ade80',
+              500: '#10b981',
+              600: '#059669',
+              950: '#022c22',
+            },
+            tech: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              950: '#082f49',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            sinhala: ['Noto Sans Sinhala', 'Iskoola Pota', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts for Inter and Noto Sans Sinhala -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Sinhala:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- React & Babel CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style type="text/css">
+    body {
+      background-color: #030712; /* bg-gray-950 */
+      color: #f3f4f6; /* text-gray-100 */
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.1);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen">
+
+  <!-- React Root -->
+  <div id="root"></div>
+
+  <!-- React Component Code -->
+  <script type="text/babel">
+
+    const IconLightning = () => (
+      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+    );
+
+    const IconOnion = () => (
+      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="6" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    );
+
+    const IconFlow = () => (
+      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    );
+
+    const IconTimer = () => (
+      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    );
+
+    function App() {
+      const [activeTab, setActiveTab] = React.useState('toggles');
+
+      // Toggles Module State (Focused strictly on Personal Habits)
+      const [embraceFeedback, setEmbraceFeedback] = React.useState(false);
+      const [doSelfReflection, setDoSelfReflection] = React.useState(false);
+      const [doMicrolearning, setDoMicrolearning] = React.useState(false);
+
+      // Attitude Onion interactive selection
+      const [selectedOnionLayer, setSelectedOnionLayer] = React.useState('beliefs');
+
+      // Choice-Flow interactive selection
+      const [selectedStrategy, setSelectedStrategy] = React.useState('none');
+
+      // Challenges / 1-Minute Decision Practicum State
+      const [currentScenarioIndex, setCurrentScenarioIndex] = React.useState(0);
+      const [timerSecs, setTimerSecs] = React.useState(60);
+      const [timerActive, setTimerActive] = React.useState(false);
+      const [studentIdea, setStudentIdea] = React.useState('');
+      const [submittedIdeas, setSubmittedIdeas] = React.useState({0: '', 1: '', 2: ''});
+      const [revealedSolutions, setRevealedSolutions] = React.useState({0: false, 1: false, 2: false});
+      const [notification, setNotification] = React.useState('');
+
+      // Scenarios Static Data (Bilingual Personal Development Scenarios - Zero AI / Zero Corporate Perspective)
+      const scenarios = [
+        {
+          id: 0,
+          titleEn: "Scenario 1: Perfectionism & Procrastination Paralysis",
+          titleSi: "පළමු ප්‍රයෝගික අභියෝගය: පරිපූර්ණත්වයට ඇති බිය සහ කල් දැමීම",
+          descEn: "You want to start a vital personal growth routine (like physical fitness, writing, or learning a difficult language). You find yourself researching endlessly for weeks, waiting for the 'perfect day' and 'perfect mood' because you are secretly terrified of starting poorly and failing. You have exactly 1 minute to design a mindset hack to break this paralysis.",
+          descSi: "ඔබ අලුත් පෞද්ගලික කුසලතාවක් (ව්‍යායාම, ස්වයං-ලිවීම, හෝ දුෂ්කර භාෂාවක් ඉගෙනීම වැනි) ආරම්භ කිරීමට කැමැත්තෙන් සිටී. නමුත් වැරදේවි හෝ අසාර්ථක වේවි යන බිය නිසා, 'සුදුසුම දවස සහ මානසිකත්වය' ලැබෙන තුරු සති ගණනාවක් තිස්සේ වැඩේ කල් දමමින් සිටී. මෙම අලස බව බිඳ දැමීමට විනාඩි 1ක් තුළ ඔබ ගන්නා තීරණය කුමක්ද?",
+          expertActionEn: "1. Apply the '2-Minute Rule': force yourself to work on the habit for just two minutes right now to defeat the starting friction.\n2. Reframe failure as your growth tuition—imperfect, messy action beats perfect inaction every single time.\n3. Focus strictly on volume over quality for the first 14 days to build muscle memory without ego interference.",
+          expertActionSi: "1. 'විනාඩි 2 නීතිය' යොදන්න: ඕනෑම දෙයක් සිත සිතා නොසිට දැන්ම විනාඩි 2ක් වැනි කෙටි කාලයකට ආරම්භ කරන්න.\n2. අසම්පූර්ණව හෝ ආරම්භ කිරීම, කිසිවක් නොකර සිටීමට වඩා බෙහෙවින් වටිනා බව වටහා ගන්න.\n3. පරිපූර්ණ වීමට උත්සාහ නොකර, පළමු දින 14 තුළ වැරදි සිදුවීමට ඉඩ හරිමින් ක්‍රියාවෙහි නිරත වීම කෙරෙහි පමණක් අවධානය යොමු කරන්න.",
+          exampleIdealEn: "I will set a timer for 5 minutes today and write whatever messy drafts come to mind, giving myself full permission to make mistakes.",
+          exampleIdealSi: "මම අද විනාඩි 5ක එලාම් එකක් තබා මනසට එන ඕනෑම අසම්පූර්ණ අදහසක් ලියා තබමි. වැරදි සිදුවීමට මටම අවසර දෙමි."
+        },
+        {
+          id: 1,
+          titleEn: "Scenario 2: Processing Harsh Personal Critique",
+          titleSi: "දෙවන ප්‍රයෝගික අභියෝගය: පෞද්ගලික විවේචන ධනාත්මකව දරා ගැනීම",
+          descEn: "A respected peer or mentor pulls you aside and says: 'Your communication style is highly defensive, and you don't listen to others during tasks.' Your immediate reaction is anger, feeling that they do not appreciate your talent and are attacking your character. You have 1 minute to choose the growth mindset response.",
+          descSi: "ඔබ ගරු කරන මිතුරෙකු හෝ ගුරුවරයෙකු ඔබට පවසන්නේ: 'ඔබේ සන්නිවේදන රටාව ඉතා ආවේගශීලීයි, අන් අයට ඇහුම්කන් දෙන්නේ නැහැ' කියාය. ඔබේ සැබෑ අභිප්‍රාය ඔවුන් වටහා නොගෙන ඔබේ චරිතයට පහර දෙනවා යැයි සිතී ඔබට දැඩි කෝපයක් ඇති වේ. විනාඩි 1ක් තුළ ඔබේ මනස පාලනය කරගන්නේ කෙසේද?",
+          expertActionEn: "1. Take a 5-second breath to detach your core identity from the behavior being criticized (you are not your mistake).\n2. Actively thank the criticizer: 'Thank you for caring enough to share that. Can you give me one example from today so I can understand?'\n3. Write down the critique privately and isolate one small daily vocal adjustment to show high self-awareness.",
+          expertActionSi: "1. තත්පර 5ක ගැඹුරු හුස්මක් ගෙන, ඔබේ ආත්මය සහ ඔවුන් විවේචනය කළ හැසිරීම දෙකක් බව වටහා ගන්න.\n2. 'සෘජුව පැවසීම ගැන ස්තුතියි. මට එය නිවැරදි කරගැනීමට අද සිදුවූ එක උදාහරණයක් කිව හැකිද?' යන්න විමසන්න.\n3. විවේචනය පෞද්ගලිකව සටහන් කරගෙන, ඊළඟ වතාවේ සන්නිවේදනය කිරීමේදී වෙනස් කළ යුතු එක ක්‍රියාවක් තීරණය කරන්න.",
+          exampleIdealEn: "Calmly accept the feedback, ignore the sting, and ask for a specific example to objectively improve my listening skills.",
+          exampleIdealSi: "කෝප නොවී ප්‍රතිපෝෂණය පිළිගෙන, මගේ සන්නිවේදනය දියුණු කර ගැනීමට උදාහරණයක් විමසා සිටිමි."
+        },
+        {
+          id: 2,
+          titleEn: "Scenario 3: Bouncing Back from a Major Setback",
+          titleSi: "තෙවන ප්‍රයෝගික අභියෝගය: බරපතළ පසුබෑමකින් නැවත නැගී සිටීම",
+          descEn: "You invested three months of intense early mornings and personal sacrifices into a self-improvement goal (like passing a highly-coveted examination or a fitness challenge), but you ended up failing. Your confidence is crushed, and a voice says: 'You simply don't have the natural talent.' You have 1 minute to reboot.",
+          descSi: "ඔබ මාස තුනක් තිස්සේ උදෑසන අවදි වෙමින් බොහෝ කැපකිරීම් කර සූදානම් වූ වැදගත් පෞද්ගලික ඉලක්කයක් හෝ විභාගයක් බරපතළ ලෙස අසමත් වේ. ඔබේ ආත්ම අභිමානය බිඳ වැටෙන අතර 'ඔබට මේ සඳහා දක්ෂතාවයක් නැත' යැයි සිතේ. නැවත නැගී සිටීමට විනාඩි 1ක් තුළ ඔබ ගන්නා තීරණය කුමක්ද?",
+          expertActionEn: "1. Acknowledge the pain of disappointment fully instead of suppressing it, but label it strictly as a 'temporary setback', not a permanent failure.\n2. Conduct an objective 'Setback Autopsy': identify exactly where your study methods or physical habits fell short.\n3. Pivot your focus immediately from self-pity to active strategy adjustment, scheduling your next self-attempt with 2 improved changes.",
+          expertActionSi: "1. පරාජයේ වේදනාව සඟවන්නේ නැතුව එය සාමාන්‍ය දෙයක් සේ පිළිගන්න, නමුත් එය 'තාවකාලික පසුබෑමක්' පමණක් බව මනසට වටහා දෙන්න.\n2. අපක්ෂපාතීව පසුබෑම විශ්ලේෂණය කරන්න: ඔබට වැරදුණු නිශ්චිත කරුණු හෝ සූදානම් වීමේ අඩුපාඩු මොනවාදැයි සටහන් කරන්න.\n3. ඔබේ ක්‍රමවේදය වහාම වෙනස් කර, පසුතැවිලි වෙමින් කාලය නාස්ති නොකර නැවත උත්සාහ කිරීමට සැලසුම් කරන්න.",
+          exampleIdealEn: "Accept the disappointment, analyze my weak subject areas without shame, and construct a revised daily study schedule immediately.",
+          exampleIdealSi: "අසමත් වීම ගැන දුක්වීම පසෙකලා, මට වැරදුණු විෂය කරුණු මොනවාදැයි බියක් නැතිව සොයා බලා අලුත් අධ්‍යයන සැලැස්මක් සකසමි."
+        }
+      ];
+
+      // Challenge Timer Loop
+      React.useEffect(() => {
+        let intervalId = null;
+        if (timerActive && timerSecs > 0) {
+          intervalId = setInterval(() => {
+            setTimerSecs((prev) => prev - 1);
+          }, 1000);
+        } else if (timerSecs === 0 && timerActive) {
+          setTimerActive(false);
+          triggerToast("Time's Up! Review the expert action strategy now.");
+        }
+        return () => {
+          if (intervalId) clearInterval(intervalId);
+        };
+      }, [timerActive, timerSecs]);
+
+      const handleStartTimer = () => {
+        setTimerSecs(60);
+        setTimerActive(true);
+      };
+
+      const handlePauseTimer = () => {
+        setTimerActive(false);
+      };
+
+      const handleResetTimer = () => {
+        setTimerActive(false);
+        setTimerSecs(60);
+      };
+
+      const handleScenarioChange = (index) => {
+        setSubmittedIdeas(prev => ({ ...prev, [currentScenarioIndex]: studentIdea }));
+        setCurrentScenarioIndex(index);
+        setStudentIdea(submittedIdeas[index] || '');
+        setTimerActive(false);
+        setTimerSecs(60);
+      };
+
+      const triggerToast = (msg) => {
+        setNotification(msg);
+        setTimeout(() => setNotification(''), 4000);
+      };
+
+      const handleRevealSolution = () => {
+        setRevealedSolutions(prev => ({ ...prev, [currentScenarioIndex]: true }));
+        setTimerActive(false);
+        triggerToast("Action Playbook Revealed below!");
+      };
+
+      const handleCopyShareData = () => {
+        const scenario = scenarios[currentScenarioIndex];
+        const currentInputText = studentIdea || "No input provided yet.";
+        const expertTxt = scenario.expertActionEn;
+
+        const shareTemplate = `--- OBISL MINDSET PRACTICUM ---\n` +
+          `Scenario: ${scenario.titleEn}\n` +
+          `My Personal Decision Concept:\n"${currentInputText}"\n\n` +
+          `Expert Playbook Action Steps:\n${expertTxt}\n` +
+          `-------------------------------\nShared from OBISL Personal Mindset Simulator.`;
+
+        const dummy = document.createElement("textarea");
+        document.body.appendChild(dummy);
+        dummy.value = shareTemplate;
+        dummy.select();
+        document.execCommand("copy");
+        document.body.removeChild(dummy);
+
+        triggerToast("Copy successful! Share this reflection with your class/team.");
+      };
+
+      // Metrics computation based on active switches in Tab 1
+      const calculateMetrics = () => {
+        let agility = 20;
+        let safety = 25;
+        let output = 15;
+
+        if (embraceFeedback) {
+          agility += 25;
+          safety += 35;
+        }
+        if (doSelfReflection) {
+          agility += 30;
+          output += 40;
+        }
+        if (doMicrolearning) {
+          agility += 25;
+          output += 45;
+          safety += 15;
+        }
+
+        return {
+          agility: Math.min(100, agility),
+          safety: Math.min(100, safety),
+          output: Math.min(100, output)
+        };
+      };
+
+      const metrics = calculateMetrics();
+
+      return (
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          
+          {/* Header */}
+          <header className="mb-8 text-center">
+            <span className="text-xs font-bold tracking-widest text-brand-400 uppercase bg-brand-500/10 px-3 py-1 rounded-full border border-brand-500/20">
+              OBISL Campus • Personal Growth Simulator
+            </span>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-white mt-3">
+              Personal Development & Mindset Practicum
+            </h1>
+            <p className="text-sm text-gray-400 font-sinhala italic mt-1">
+              ප්‍රතිඵල විශ්ලේෂණය: ආකල්ප සහ වර්ධනාත්මක මනස සරලව
+            </p>
+          </header>
+
+          {/* Toast Notification */}
+          {notification && (
+            <div className="fixed bottom-5 right-5 z-50 bg-brand-600 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl border border-brand-400 animate-bounce">
+              {notification}
+            </div>
+          )}
+
+          {/* Responsive Tab Switcher */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 p-1.5 bg-gray-900 rounded-xl mb-8 border border-gray-800">
+            <button
+              onClick={() => setActiveTab('toggles')}
+              className={`flex flex-col sm:flex-row items-center justify-center gap-2 py-3 rounded-lg text-xs md:text-sm font-bold transition-all ${
+                activeTab === 'toggles' 
+                  ? 'bg-brand-500 text-white shadow' 
+                  : 'text-gray-400 hover:text-gray-200'
+              }`}
+            >
+              <IconLightning />
+              <span className="text-center">1. Cause & Effect</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('onion')}
+              className={`flex flex-col sm:flex-row items-center justify-center gap-2 py-3 rounded-lg text-xs md:text-sm font-bold transition-all ${
+                activeTab === 'onion' 
+                  ? 'bg-brand-500 text-white shadow' 
+                  : 'text-gray-400 hover:text-gray-200'
+              }`}
+            >
+              <IconOnion />
+              <span className="text-center">2. Attitude Onion</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('flow')}
+              className={`flex flex-col sm:flex-row items-center justify-center gap-2 py-3 rounded-lg text-xs md:text-sm font-bold transition-all ${
+                activeTab === 'flow' 
+                  ? 'bg-brand-500 text-white shadow' 
+                  : 'text-gray-400 hover:text-gray-200'
+              }`}
+            >
+              <IconFlow />
+              <span className="text-center">3. Action Flow</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('challenges')}
+              className={`flex flex-col sm:flex-row items-center justify-center gap-2 py-3 rounded-lg text-xs md:text-sm font-bold transition-all relative ${
+                activeTab === 'challenges' 
+                  ? 'bg-brand-500 text-white shadow' 
+                  : 'text-gray-400 hover:text-gray-200'
+              }`}
+            >
+              <span className="absolute top-1 right-1 flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+              </span>
+              <IconTimer />
+              <span className="text-center">4. 1-Min Practicum</span>
+            </button>
+          </div>
+
+          {/* ======================= TAB 1: CAUSE & EFFECT TOGGLES ======================= */}
+          {activeTab === 'toggles' && (
+            <div className="space-y-6">
+              <div className="glass-panel p-6 rounded-2xl">
+                <h3 className="text-lg font-bold text-white mb-1">Personal Habits Dashboard</h3>
+                <p className="text-xs text-gray-400 font-sinhala italic">ඔබේ පෞද්ගලික පුරුදු වෙනස් කර ප්‍රතිඵල ක්ෂණිකව නිරීක්ෂණය කරන්න.</p>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                  {/* Action 1 */}
+                  <div className={`p-4 rounded-xl border transition-all ${embraceFeedback ? 'bg-brand-500/10 border-brand-500' : 'bg-gray-900/60 border-gray-800'}`}>
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h4 className="text-sm font-bold text-gray-200">A. Welcome Feedback</h4>
+                        <p className="text-[11px] text-gray-400 italic font-sinhala">ප්‍රතිපෝෂණ ආදරයෙන් පිළිගැනීම</p>
+                      </div>
+                      <input 
+                        type="checkbox" 
+                        checked={embraceFeedback}
+                        onChange={() => setEmbraceFeedback(!embraceFeedback)}
+                        className="w-5 h-5 accent-brand-500 rounded cursor-pointer mt-1"
+                      />
+                    </div>
+                    <p className="text-[11px] text-gray-400 mt-2">Instead of taking critiques personally, treat mistakes as high-value data.</p>
+                    <p className="text-[10px] text-slate-500 italic font-sinhala mt-1">දෝෂාරෝපණ පෞද්ගලිකව නොගෙන, ඒවා දියුණු වීමට අවශ්‍ය දත්ත ලෙස සලකන්න.</p>
+                  </div>
+
+                  {/* Action 2 */}
+                  <div className={`p-4 rounded-xl border transition-all ${doSelfReflection ? 'bg-brand-500/10 border-brand-500' : 'bg-gray-900/60 border-gray-800'}`}>
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h4 className="text-sm font-bold text-gray-200">B. Self-Reflection</h4>
+                        <p className="text-[11px] text-gray-400 italic font-sinhala">ස්වයං-විශ්ලේෂණය හා සටහන් තැබීම</p>
+                      </div>
+                      <input 
+                        type="checkbox" 
+                        checked={doSelfReflection}
+                        onChange={() => setDoSelfReflection(!doSelfReflection)}
+                        className="w-5 h-5 accent-brand-500 rounded cursor-pointer mt-1"
+                      />
+                    </div>
+                    <p className="text-[11px] text-gray-400 mt-2">Stop sweeping personal blindspots under the rug; analyze emotional triggers.</p>
+                    <p className="text-[10px] text-slate-500 italic font-sinhala mt-1">ආවේගශීලී තීරණ හා දුර්වලතා වසන් නොකර, ඒවා මැදහත් සිතින් පරීක්ෂා කිරීම.</p>
+                  </div>
+
+                  {/* Action 3 */}
+                  <div className={`p-4 rounded-xl border transition-all ${doMicrolearning ? 'bg-brand-500/10 border-brand-500' : 'bg-gray-900/60 border-gray-800'}`}>
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h4 className="text-sm font-bold text-gray-200">C. Micro-learning</h4>
+                        <p className="text-[11px] text-gray-400 italic font-sinhala">සතිපතා ක්ෂුද්‍ර ඉගෙනුම</p>
+                      </div>
+                      <input 
+                        type="checkbox" 
+                        checked={doMicrolearning}
+                        onChange={() => setDoMicrolearning(!doMicrolearning)}
+                        className="w-5 h-5 accent-brand-500 rounded cursor-pointer mt-1"
+                      />
+                    </div>
+                    <p className="text-[11px] text-gray-400 mt-2">Commit to spending 20 minutes a day studying new ideas or reading books.</p>
+                    <p className="text-[10px] text-slate-500 italic font-sinhala mt-1">දිනපතා විනාඩි 20ක් නව දැනුම සෙවීමට හෝ පොතක් කියවීමට වෙන් කරන්න.</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Dynamic Results Gauges */}
+              <div className="bg-gray-900 border border-gray-800 p-6 rounded-2xl">
+                <h3 className="text-md font-bold text-white mb-4">Simulated Mindset Metrics</h3>
+                
+                <div className="space-y-4">
+                  {/* Gauge 1 */}
+                  <div>
+                    <div className="flex justify-between text-xs font-semibold mb-1">
+                      <span>Mental Resilience & Adaptability (පසුබෑම් හමුවේ නොසැලී සිටීමේ ශක්තිය)</span>
+                      <span className="text-brand-400">{metrics.agility}%</span>
+                    </div>
+                    <div className="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden">
+                      <div 
+                        className="bg-brand-500 h-full transition-all duration-500"
+                        style={{ width: `${metrics.agility}%` }}
+                      ></div>
+                    </div>
+                  </div>
+
+                  {/* Gauge 2 */}
+                  <div>
+                    <div className="flex justify-between text-xs font-semibold mb-1">
+                      <span>Emotional Self-Regulation (ආවේග පාලනය හා මානසික සංයමය)</span>
+                      <span className="text-tech-400">{metrics.safety}%</span>
+                    </div>
+                    <div className="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden">
+                      <div 
+                        className="bg-tech-500 h-full transition-all duration-500"
+                        style={{ width: `${metrics.safety}%` }}
+                      ></div>
+                    </div>
+                  </div>
+
+                  {/* Gauge 3 */}
+                  <div>
+                    <div className="flex justify-between text-xs font-semibold mb-1">
+                      <span>Individual Skill Potential (අනාගත සාර්ථකත්වයේ විභවතාවය)</span>
+                      <span className="text-amber-400">{metrics.output}%</span>
+                    </div>
+                    <div className="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden">
+                      <div 
+                        className="bg-amber-500 h-full transition-all duration-500"
+                        style={{ width: `${metrics.output}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 p-4 bg-gray-950/80 border border-gray-800 rounded-lg text-xs flex justify-between items-center">
+                  <div>
+                    <span className="font-bold text-gray-200">Growth Mindset Level:</span>
+                    {metrics.agility > 70 ? (
+                      <span className="text-brand-400 font-bold ml-2">High Growth Agility / විශිෂ්ට ස්වයං-වර්ධනයක්!</span>
+                    ) : metrics.agility > 40 ? (
+                      <span className="text-amber-400 font-bold ml-2">Developing Awareness / මධ්‍යස්ථ මට්ටමේ වර්ධනයක්.</span>
+                    ) : (
+                      <span className="text-rose-400 font-bold ml-2">Stagnant Mindset / සිතීමේ සීමාසහිත බව, අනතුරුදායක තත්ත්වයකි.</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ======================= TAB 2: INTERACTIVE ATTITUDE ONION ======================= */}
+          {activeTab === 'onion' && (
+            <div className="space-y-6">
+              <div className="glass-panel p-6 rounded-2xl grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                
+                {/* Visual Circle (Onion) Display */}
+                <div className="md:col-span-5 flex flex-col items-center justify-center">
+                  <div className="relative w-48 h-48 flex items-center justify-center">
+                    
+                    {/* Outer Layer Button (Attitudes) */}
+                    <button 
+                      onClick={() => setSelectedOnionLayer('attitudes')}
+                      className={`absolute w-48 h-48 rounded-full border-2 transition-all flex items-start justify-center pt-2 text-[10px] font-bold ${
+                        selectedOnionLayer === 'attitudes' 
+                          ? 'border-brand-400 bg-brand-500/10 text-brand-300' 
+                          : 'border-gray-800 hover:border-gray-600 text-gray-500'
+                      }`}
+                    >
+                      ATTITUDES / ආකල්ප
+                    </button>
+
+                    {/* Middle Layer Button (Values) */}
+                    <button 
+                      onClick={() => setSelectedOnionLayer('values')}
+                      className={`absolute w-32 h-32 rounded-full border-2 transition-all flex items-start justify-center pt-2 text-[10px] font-bold ${
+                        selectedOnionLayer === 'values' 
+                          ? 'border-tech-400 bg-tech-500/10 text-tech-300' 
+                          : 'border-gray-800 hover:border-gray-600 text-gray-500'
+                      }`}
+                    >
+                      VALUES / වටිනාකම්
+                    </button>
+
+                    {/* Inner Core Button (Beliefs) */}
+                    <button 
+                      onClick={() => setSelectedOnionLayer('beliefs')}
+                      className={`absolute w-16 h-16 rounded-full border-2 transition-all flex items-center justify-center text-[10px] text-center font-bold ${
+                        selectedOnionLayer === 'beliefs' 
+                          ? 'border-amber-400 bg-amber-500/15 text-amber-300' 
+                          : 'border-gray-800 hover:border-gray-600 text-gray-500'
+                      }`}
+                    >
+                      BELIEFS<br/>විශ්වාස
+                    </button>
+                  </div>
+                  <p className="text-[10px] text-gray-500 mt-4">Click the interactive layers above to examine inner mechanics.</p>
+                </div>
+
+                {/* Layer Explainer Pane */}
+                <div className="md:col-span-7 bg-gray-900/80 border border-gray-800 p-5 rounded-xl min-h-[160px] flex flex-col justify-between">
+                  {selectedOnionLayer === 'beliefs' && (
+                    <div className="space-y-2">
+                      <span className="text-[10px] font-mono uppercase bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded font-bold">Inner Core / අභ්‍යන්තර හරය</span>
+                      <h4 className="text-md font-bold text-white">Beliefs (මූලික විශ්වාස පද්ධතිය)</h4>
+                      <p className="text-xs text-gray-300 leading-relaxed">
+                        <strong>The Root Cause:</strong> The deepest level where we decide our human capability. E.g., "My intelligence is fixed at birth" vs. "My mindset and capabilities can expand through deliberate practice."
+                      </p>
+                      <p className="text-xs text-slate-500 italic font-sinhala">
+                        <strong>ප්‍රධාන හේතුව:</strong> අපගේ සීමාවන් කුමක්දැයි අප විසින්ම තීරණය කරගන්නා මූලිකම අවස්ථාවයි. (උදා: "මගේ බුද්ධිය උපතින්ම සීමාසහිතය" හෝ "මගේ දක්ෂතා උත්සාහය මත දියුණු කළ හැක")
+                      </p>
+                    </div>
+                  )}
+
+                  {selectedOnionLayer === 'values' && (
+                    <div className="space-y-2">
+                      <span className="text-[10px] font-mono uppercase bg-tech-500/10 text-tech-400 px-2 py-0.5 rounded font-bold">Middle Filter / මැද ස්ථරය</span>
+                      <h4 className="text-md font-bold text-white">Value System (වටිනාකම් පද්ධතිය)</h4>
+                      <p className="text-xs text-gray-300 leading-relaxed">
+                        <strong>The Evaluation Gate:</strong> The filter we use for external experiences. E.g., "Honest criticism is a threat to my self-worth" vs. "Constructive feedback is my fastest accelerator."
+                      </p>
+                      <p className="text-xs text-slate-500 italic font-sinhala">
+                        <strong>වටිනාකම් පද්ධතිය:</strong> බාහිර ලෝකයේ සිදුවීම් අප තක්සේරු කරන පෙරහනයි. (උදා: "ප්‍රතිපෝෂණ ලැබීම මගේ රැකියාවට තර්ජනයකි" හෝ "ප්‍රතිපෝෂණ යනු දියුණු වීමට ඇති හොඳම පියවරකි")
+                      </p>
+                    </div>
+                  )}
+
+                  {selectedOnionLayer === 'attitudes' && (
+                    <div className="space-y-2">
+                      <span className="text-[10px] font-mono uppercase bg-brand-500/10 text-brand-400 px-2 py-0.5 rounded font-bold">Outer Shell / බාහිර ස්ථරය</span>
+                      <h4 className="text-md font-bold text-white">Attitudes & Behavior (බාහිර හැසිරීම්)</h4>
+                      <p className="text-xs text-gray-300 leading-relaxed">
+                        <strong>The Visible Effect:</strong> Observable daily reactions. E.g., either showing rigid, defensive retreat OR open-minded, continuous personal experimentation and resilience.
+                      </p>
+                      <p className="text-xs text-slate-500 italic font-sinhala">
+                        <strong>බාහිර හැසිරීම:</strong> පිටතට පෙනෙන ක්‍රියාවන්‍ ය. (උදා: නවීන තාක්ෂණයට බිය වී මගහැරීම හෝ උද්‍යෝගිමත් ලෙස අත්හදා බැලීම් සිදු කිරීම)
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+              </div>
+
+              {/* Lesson Box */}
+              <div className="p-4 bg-brand-950/20 border border-brand-500/20 rounded-xl text-xs text-brand-300">
+                <strong>Crucial Core Concept:</strong> You cannot permanently change your external behavior or communication style (Attitudes) without first shifting your core belief system (Beliefs). Changing beliefs changes lives!
+                <span className="block font-sinhala italic text-slate-400 mt-1"><strong>මූලික පාඩම:</strong> කෙනෙකුගේ බාහිර ආකල්ප බලහත්කාරයෙන් වෙනස් කළ නොහැක. හැසිරීම වෙනස් වීමට නම් අභ්‍යන්තර විශ්වාසය වෙනස් විය යුතුය.</span>
+              </div>
+            </div>
+          )}
+
+          {/* ======================= TAB 3: ACTION TO RESULTS FLOW ======================= */}
+          {activeTab === 'flow' && (
+            <div className="space-y-6">
+              <div className="glass-panel p-6 rounded-2xl">
+                <h3 className="text-lg font-bold text-white mb-1">Personal Setback Scenario</h3>
+                <p className="text-xs text-gray-400 font-sinhala italic">පෞද්ගලික පසුබෑමකට මුහුණදීම: තෝරාගන්නා ක්‍රියාමාර්ගය අනුව ප්‍රතිඵලය වෙනස් වන ආකාරය</p>
+                
+                {/* Strategy Selector Buttons */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-6">
+                  <button 
+                    onClick={() => setSelectedStrategy('fixed')}
+                    className={`p-4 rounded-xl border text-left transition-all ${
+                      selectedStrategy === 'fixed' 
+                        ? 'border-rose-500 bg-rose-950/20' 
+                        : 'border-gray-800 bg-gray-900/40 hover:bg-gray-900/60'
+                    }`}
+                  >
+                    <span className="block text-xs font-bold text-rose-400 uppercase tracking-wider">A. Defensive / Fixed Mindset (සාම්ප්‍රදායික පියවර)</span>
+                    <span className="block text-xs text-gray-200 mt-1">Blame external circumstances, deny your personal role in the defeat, and permanently avoid attempting the task again.</span>
+                    <span className="block text-[11px] text-slate-500 font-sinhala italic mt-1">අන් අයට වරද පැටවීම, වැරදි පිළිගැනීමට බිය වීම සහ අත්හදා බැලීම් සම්පූර්ණයෙන්ම අත්හැර දැමීම.</span>
+                  </button>
+
+                  <button 
+                    onClick={() => setSelectedStrategy('growth')}
+                    className={`p-4 rounded-xl border text-left transition-all ${
+                      selectedStrategy === 'growth' 
+                        ? 'border-brand-500 bg-brand-950/20' 
+                        : 'border-gray-800 bg-gray-900/40 hover:bg-gray-900/60'
+                    }`}
+                  >
+                    <span className="block text-xs font-bold text-brand-400 uppercase tracking-wider">B. Resilient / Growth Mindset (ප්‍රගතිශීලී පියවර)</span>
+                    <span className="block text-xs text-gray-200 mt-1">Process your disappointment calmly, analyze precise structural weakness, and initiate an improved re-attempt plan.</span>
+                    <span className="block text-[11px] text-slate-500 font-sinhala italic mt-1">පරාජයේ වේදනාව දරාගෙන, දුර්වලතා හඳුනාගෙන, නව සැලසුමක් සහිතව නැවත උත්සාහ කිරීම.</span>
+                  </button>
+                </div>
+
+                {/* Simulated Step Cascade */}
+                {selectedStrategy !== 'none' ? (
+                  <div className="mt-8 border-t border-gray-800 pt-6 space-y-4">
+                    <h4 className="text-xs font-bold tracking-widest text-gray-400 uppercase">Interactive Mindset Ripple Cascade</h4>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {/* Step 1 */}
+                      <div className="bg-gray-900 p-4 rounded-xl border border-gray-800">
+                        <span className="text-[10px] font-mono text-gray-500">STEP 1: IMMEDIATE REACTION (පළමු ප්‍රතිචාරය)</span>
+                        {selectedStrategy === 'growth' ? (
+                          <div className="mt-1">
+                            <span className="text-sm font-semibold text-brand-400">Acceptance & Calm Curiosity</span>
+                            <p className="text-[11px] text-gray-400 italic font-sinhala mt-0.5">පසුතැවීමක් නැත, නැවත දියුණු වීමට කුතුහලයක් ඇති වේ.</p>
+                          </div>
+                        ) : (
+                          <div className="mt-1">
+                            <span className="text-sm font-semibold text-rose-400">Anger & Protective Ego</span>
+                            <p className="text-[11px] text-gray-400 italic font-sinhala mt-0.5">අභිමානය තුවාල වීම නිසා කෝපය සහ බිය ඇති වේ.</p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Step 2 */}
+                      <div className="bg-gray-900 p-4 rounded-xl border border-gray-800">
+                        <span className="text-[10px] font-mono text-gray-500">STEP 2: HABITUAL BEHAVIOR (ක්‍රියාමාර්ගය)</span>
+                        {selectedStrategy === 'growth' ? (
+                          <div className="mt-1">
+                            <span className="text-sm font-semibold text-brand-400">Targeted Deliberate Practice</span>
+                            <p className="text-[11px] text-gray-400 italic font-sinhala mt-0.5">දුර්වලතා මඟහරවා ගැනීමට දිනපතා සූදානම් වේ.</p>
+                          </div>
+                        ) : (
+                          <div className="mt-1">
+                            <span className="text-sm font-semibold text-rose-400">Chronic Avoidance & Giving Up</span>
+                            <p className="text-[11px] text-gray-400 italic font-sinhala mt-0.5">වැඩය සම්පූර්ණයෙන් මඟහරින අතර බලාපොරොත්තු අත්හරි.</p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Step 3 */}
+                      <div className="bg-gray-900 p-4 rounded-xl border border-gray-800">
+                        <span className="text-[10px] font-mono text-gray-500">STEP 3: CHARACTER OUTCOME (පෞද්ගලික ප්‍රතිඵලය)</span>
+                        {selectedStrategy === 'growth' ? (
+                          <div className="mt-1">
+                            <span className="text-sm font-semibold text-brand-400">Self-Mastery & High Confidence</span>
+                            <p className="text-[11px] text-gray-400 italic font-sinhala mt-0.5">ස්වයං පාලනය සහ ඉහළ ආත්ම විශ්වාසයක් ගොඩනැගේ.</p>
+                          </div>
+                        ) : (
+                          <div className="mt-1">
+                            <span className="text-sm font-semibold text-rose-400">Resentment & Low Self-Worth</span>
+                            <p className="text-[11px] text-gray-400 italic font-sinhala mt-0.5">නිරන්තර පසුතැවීම් සහ තමා පිළිබඳ අඩු තක්සේරුවක් ඉතිරි වේ.</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-xs text-gray-500 italic mt-6 bg-gray-900/30 rounded-lg border border-dashed border-gray-800">
+                    Select a personal stance above to visualize your psychological ripple cascade.
+                    <span className="block font-sinhala mt-1">ප්‍රතිඵල නිරූපණය නැරඹීම සඳහා ඉහතින් ක්‍රියාමාර්ගයක් තෝරන්න.</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ======================= TAB 4: 1-MINUTE DECISION PRACTICUM ======================= */}
+          {activeTab === 'challenges' && (
+            <div className="space-y-6">
+              
+              {/* Challenge Selector Header */}
+              <div className="flex flex-wrap justify-center gap-2">
+                {scenarios.map((sc, index) => (
+                  <button
+                    key={sc.id}
+                    onClick={() => handleScenarioChange(index)}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${
+                      currentScenarioIndex === index
+                        ? 'bg-amber-500 border-amber-400 text-gray-950 shadow-md'
+                        : 'bg-gray-900/80 border-gray-800 text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    Scenario {index + 1}
+                  </button>
+                ))}
+              </div>
+
+              {/* Core Glass Panel Container */}
+              <div className="glass-panel p-6 rounded-2xl relative border-2 border-amber-500/20">
+                <div className="absolute -top-3 right-4 bg-amber-500 text-gray-950 text-[10px] font-mono font-bold tracking-widest uppercase px-3 py-1 rounded-full shadow-lg">
+                  60s Mindset Sprint
+                </div>
+
+                <div className="mb-4">
+                  <h3 className="text-lg font-bold text-white">
+                    {scenarios[currentScenarioIndex].titleEn}
+                  </h3>
+                  <p className="text-xs text-amber-400 font-bold font-sinhala mt-1">
+                    {scenarios[currentScenarioIndex].titleSi}
+                  </p>
+                </div>
+
+                {/* Question Details */}
+                <div className="bg-gray-950/80 border border-gray-800 p-4 rounded-xl mb-6">
+                  <h4 className="text-xs font-mono text-gray-400 uppercase tracking-widest mb-1.5">The Challenge / අභියෝගය:</h4>
+                  <p className="text-xs text-gray-200 leading-relaxed mb-3">
+                    {scenarios[currentScenarioIndex].descEn}
+                  </p>
+                  <p className="text-xs text-slate-400 font-sinhala italic leading-relaxed border-t border-gray-900 pt-2">
+                    {scenarios[currentScenarioIndex].descSi}
+                  </p>
+                </div>
+
+                {/* 1-Minute Timer Control Block */}
+                <div className={`p-4 rounded-xl border flex flex-col md:flex-row items-center justify-between gap-4 mb-6 transition-all duration-300 ${
+                  timerSecs <= 15 && timerSecs > 0 && timerActive
+                    ? 'bg-rose-950/25 border-rose-500 animate-pulse'
+                    : 'bg-gray-900 border-gray-800'
+                }`}>
+                  <div className="flex items-center gap-4">
+                    <div className="relative flex items-center justify-center">
+                      <svg className="w-16 h-16 transform -rotate-90">
+                        <circle cx="32" cy="32" r="28" stroke="currentColor" strokeWidth="4" className="text-gray-800" fill="transparent" />
+                        <circle cx="32" cy="32" r="28" stroke="currentColor" strokeWidth="4" className={timerSecs <= 15 ? 'text-rose-500' : 'text-amber-500'} fill="transparent"
+                          strokeDasharray="176"
+                          strokeDashoffset={176 - (176 * timerSecs) / 60}
+                        />
+                      </svg>
+                      <span className={`absolute text-md font-mono font-bold ${timerSecs <= 15 ? 'text-rose-400' : 'text-amber-400'}`}>
+                        {timerSecs}s
+                      </span>
+                    </div>
+
+                    <div>
+                      <h5 className="text-xs font-bold text-gray-200">60-Second Countdown Timer</h5>
+                      <p className="text-[11px] text-gray-400 font-sinhala mt-0.5">තීරණ ගැනීමේ කාලය: තත්පර {timerSecs}</p>
+                    </div>
+                  </div>
+
+                  {/* Timer Buttons */}
+                  <div className="flex items-center gap-2 w-full md:w-auto justify-end">
+                    {!timerActive ? (
+                      <button
+                        onClick={handleStartTimer}
+                        className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-lg transition-all shadow w-full md:w-auto"
+                      >
+                        {timerSecs === 60 ? 'Start Challenge' : 'Resume'}
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handlePauseTimer}
+                        className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-gray-950 text-xs font-bold rounded-lg transition-all shadow w-full md:w-auto"
+                      >
+                        Pause Timer
+                      </button>
+                    )}
+                    <button
+                      onClick={handleResetTimer}
+                      className="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-bold rounded-lg transition-all"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </div>
+
+                {/* Student Brainstorming Input Area */}
+                <div className="space-y-2 mb-6">
+                  <div className="flex justify-between items-center">
+                    <label className="block text-xs font-bold text-gray-300">
+                      Your Immediate Action Idea / ඔබේ තීරණය:
+                    </label>
+                    <span className="text-[10px] text-gray-500 font-mono">
+                      {studentIdea.length} chars
+                    </span>
+                  </div>
+                  <textarea
+                    value={studentIdea}
+                    onChange={(e) => {
+                      setStudentIdea(e.target.value);
+                      setSubmittedIdeas(prev => ({ ...prev, [currentScenarioIndex]: e.target.value }));
+                    }}
+                    placeholder="Type your immediate personal self-growth steps here..."
+                    className="w-full bg-gray-950/90 border border-gray-800 rounded-xl p-3 text-xs text-gray-200 placeholder-gray-600 focus:outline-none focus:border-amber-500 min-h-[90px] transition-all"
+                  />
+                  <p className="text-[10px] text-gray-500 italic font-sinhala">
+                    ඉහත කොටුවේ සිසුවෙකු ලෙස ඔබ ගන්නා තීරණය කෙටියෙන් සටහන් කරන්න. ඉන්පසු පහත විසඳුම් ක්ලික් කරන්න.
+                  </p>
+                </div>
+
+                {/* Submissions & Solutions Section */}
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button
+                    onClick={handleRevealSolution}
+                    className="flex-1 py-3 bg-gradient-to-r from-amber-500 to-yellow-600 text-gray-950 text-xs font-bold rounded-xl hover:shadow-lg transition-all active:scale-[0.98] text-center"
+                  >
+                    💡 Reveal Recommended Actions / නිර්දේශිත විසඳුම
+                  </button>
+
+                  <button
+                    onClick={handleCopyShareData}
+                    className="py-3 px-4 bg-gray-900 hover:bg-gray-800 text-gray-200 text-xs font-bold rounded-xl border border-gray-800 transition-all text-center flex items-center justify-center gap-2"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 10.742l4.685-4.685a4.5 4.5 0 116.364 6.364l-4.685 4.685m-6.364-6.364l-4.685 4.685a4.5 4.5 0 11-6.364-6.364l4.685-4.685" />
+                    </svg>
+                    Copy Idea & Playbook to Share
+                  </button>
+                </div>
+
+                {/* Revealed Action Playbook Card */}
+                {revealedSolutions[currentScenarioIndex] && (
+                  <div className="mt-6 border-t border-gray-800 pt-6 space-y-4 animate-fadeIn">
+                    <div className="p-4 bg-brand-950/20 border border-brand-500/20 rounded-xl">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="w-2.5 h-2.5 rounded-full bg-brand-400 animate-pulse"></span>
+                        <h4 className="text-xs font-mono text-brand-400 uppercase tracking-wider font-bold">
+                          Expert Real-World Action Playbook
+                        </h4>
+                      </div>
+
+                      {/* English Solutions */}
+                      <div className="space-y-2 mb-4">
+                        <h5 className="text-xs font-bold text-gray-100">Step-by-Step Practical Strategy:</h5>
+                        <div className="text-xs text-gray-300 leading-relaxed whitespace-pre-line bg-gray-950/60 p-3 rounded-lg border border-gray-900">
+                          {scenarios[currentScenarioIndex].expertActionEn}
+                        </div>
+                      </div>
+
+                      {/* Sinhala Solutions */}
+                      <div className="space-y-2">
+                        <h5 className="text-xs font-bold font-sinhala text-amber-400">ක්‍රියාමාර්ග සැලැස්ම (Sinhala):</h5>
+                        <div className="text-xs text-slate-400 font-sinhala leading-relaxed whitespace-pre-line bg-gray-950/60 p-3 rounded-lg border border-gray-900">
+                          {scenarios[currentScenarioIndex].expertActionSi}
+                        </div>
+                      </div>
+
+                      {/* Copy Helper Box */}
+                      <div className="mt-4 p-3 bg-gray-900/50 rounded-lg text-[11px] text-gray-500 flex justify-between items-center">
+                        <span>💡 Tip: Click "Copy Idea & Playbook to Share" to grab your answers and the solution instantly!</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+              </div>
+
+              {/* General Facilitator Note */}
+              <div className="p-4 bg-gray-900 border border-gray-800 rounded-xl text-xs text-gray-400 text-center font-sinhala italic">
+                තත්පර 60ක මෙම ප්‍රායෝගික පුහුණුව මගින් සිසුන්ට ක්ෂණික තීරණ ගැනීමේ කුසලතාව සහ වර්ධනාත්මක මනසක් (Growth Mindset) ප්‍රායෝගිකව ක්‍රියාත්මක කිරීමේ හැකියාව ලැබේ.
+              </div>
+
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App />);
+  </script>
+</body>
+</html>
